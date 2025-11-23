@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Control Panel - Monitor Dadu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0e1a 0%, #151b2e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #00d9ff;
+        }
+
+        .container {
+            background: rgba(20, 25, 45, 0.95);
+            border: 4px solid rgba(0, 217, 255, 0.3);
+            border-radius: 24px;
+            padding: 48px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 60px rgba(0, 217, 255, 0.3);
+            position: relative;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #00d9ff;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.8);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #8b9cb6;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding: 16px;
+            background: rgba(0, 217, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .status-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #00d9ff;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.8);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(1.1);
+            }
+        }
+
+        .status-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #00d9ff;
+        }
+
+        .control-box {
+            background: rgba(15, 20, 35, 0.8);
+            border: 3px solid rgba(0, 217, 255, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 32px;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .control-box.locked {
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .lock-icon-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+            background: rgba(0, 217, 255, 0.1);
+            box-shadow: 0 0 40px rgba(0, 217, 255, 0.4);
+        }
+
+        .control-box.locked .lock-icon-container {
+            background: rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.6);
+        }
+
+        .lock-icon {
+            font-size: 64px;
+            transition: all 0.3s ease;
+        }
+
+        .status-label {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            transition: all 0.5s ease;
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .status-label.unlocked {
+            color: #00d9ff;
+        }
+
+        .status-label.locked {
+            color: #ef4444;
+        }
+
+        .status-description {
+            font-size: 14px;
+            color: #8b9cb6;
+            font-family: 'Inter', sans-serif;
+            margin-bottom: 24px;
+        }
+
+        .control-button {
+            width: 100%;
+            padding: 20px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', monospace;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-button::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .control-button:hover::before {
+            transform: translateX(100%);
+        }
+
+        .control-button.unlock {
+            background: #00d9ff;
+            color: #0a0e1a;
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
+        }
+
+        .control-button.unlock:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(0, 217, 255, 0.8);
+        }
+
+        .control-button.lock {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+        }
+
+        .control-button.lock:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.8);
+        }
+
+        .control-button:active {
+            transform: scale(0.95);
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .info-card {
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .info-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #00d9ff;
+        }
+
+        .info-card-text {
+            font-size: 12px;
+            color: #8b9cb6;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.5;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .link {
+            display: inline-block;
+            color: #00d9ff;
+            text-decoration: none;
+            font-size: 14px;
+            margin: 0 12px;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .link:hover {
+            text-shadow: 0 0 10px rgba(0, 217, 255, 0.8);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 217, 255, 0.95);
+            color: #0a0e1a;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.6);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error {
+            background: rgba(239, 68, 68, 0.95);
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8b9cb6;
+            font-size: 12px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(0, 217, 255, 0.1);
+            font-family: 'Inter', sans-serif;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 32px 24px;
+            }
+
+            .info-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .status-label {
+                font-size: 28px;
+            }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">ADMIN CONTROL PANEL</h1>
+            <p class="subtitle">Monitor Lock Management System</p>
+        </div>
+
+        <div class="status-indicator">
+            <div class="status-dot" id="connectionDot"></div>
+            <span class="status-text" id="connectionText">TERHUBUNG</span>
+        </div>
+
+        <div class="control-box" id="controlBox">
+            <div class="lock-icon-container">
+                <div class="lock-icon" id="lockIcon">🔓</div>
+            </div>
+            <div class="status-label unlocked" id="statusLabel">TERBUKA</div>
+            <p class="status-description" id="statusDescription">Monitor dapat diakses normal</p>
+            <button class="control-button lock" id="controlButton" onclick="toggleLock()">
+                🔒 Kunci Monitor
+            </button>
+        </div>
+
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="info-card-title">🔒 Mode Terkunci</div>
+                <p class="info-card-text">Menampilkan overlay dengan animasi text yang meminta akses ke pemilik</p>
+            </div>
+            <div class="info-card">
+                <div class="info-card-title">🔓 Mode Terbuka</div>
+                <p class="info-card-text">Pengguna dapat melihat angka yang ditampilkan secara normal</p>
+            </div>
+        </div>
+
+        <div class="links">
+            <a href="/" class="link" target="_blank">📺 Lihat Monitor</a>
+            <a href="https://docs.lovable.dev" class="link" target="_blank">📚 Dokumentasi</a>
+        </div>
+
+        <div class="footer">
+            <p>Admin Control Panel v1.0</p>
+            <p style="margin-top: 8px;">Kelola akses monitor secara real-time</p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <script>
+        // Initialize Firebase
+        const firebaseConfig = {
+            databaseURL: "https://hilo-6b84b-default-rtdb.firebaseio.com/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let isLocked = false;
+        let isConnected = true;
+
+        // Elements
+        const controlBox = document.getElementById('controlBox');
+        const lockIcon = document.getElementById('lockIcon');
+        const statusLabel = document.getElementById('statusLabel');
+        const statusDescription = document.getElementById('statusDescription');
+        const controlButton = document.getElementById('controlButton');
+        const connectionDot = document.getElementById('connectionDot');
+        const connectionText = document.getElementById('connectionText');
+        const toast = document.getElementById('toast');
+
+        // Listen to lock status
+        database.ref('dicersd/lock').on('value', (snapshot) => {
+            const value = snapshot.val();
+            isLocked = value?.enabled ?? false;
+            updateUI();
+        });
+
+        // Listen to connection status
+        database.ref('dicersd/status').on('value', (snapshot) => {
+            const status = snapshot.val();
+            isConnected = status?.enabled ?? true;
+            updateConnectionUI();
+        });
+
+        function updateUI() {
+            if (isLocked) {
+                // Locked state
+                controlBox.classList.add('locked');
+                lockIcon.textContent = '🔒';
+                statusLabel.textContent = 'TERKUNCI';
+                statusLabel.classList.remove('unlocked');
+                statusLabel.classList.add('locked');
+                statusDescription.textContent = 'Monitor tidak dapat diakses';
+                controlButton.textContent = '🔓 Buka Kunci';
+                controlButton.classList.remove('lock');
+                controlButton.classList.add('unlock');
+            } else {
+                // Unlocked state
+                controlBox.classList.remove('locked');
+                lockIcon.textContent = '🔓';
+                statusLabel.textContent = 'TERBUKA';
+                statusLabel.classList.remove('locked');
+                statusLabel.classList.add('unlocked');
+                statusDescription.textContent = 'Monitor dapat diakses normal';
+                controlButton.textContent = '🔒 Kunci Monitor';
+                controlButton.classList.remove('unlock');
+                controlButton.classList.add('lock');
+            }
+        }
+
+        function updateConnectionUI() {
+            if (isConnected) {
+                connectionDot.style.background = '#00d9ff';
+                connectionDot.style.boxShadow = '0 0 20px rgba(0, 217, 255, 0.8)';
+                connectionText.textContent = 'TERHUBUNG';
+                connectionText.style.color = '#00d9ff';
+            } else {
+                connectionDot.style.background = '#6b7280';
+                connectionDot.style.boxShadow = 'none';
+                connectionText.textContent = 'TERPUTUS';
+                connectionText.style.color = '#6b7280';
+            }
+        }
+
+        async function toggleLock() {
+            const newLockState = !isLocked;
+            
+            try {
+                await database.ref('dicersd/lock').set({
+                    enabled: newLockState,
+                    timestamp: new Date().toISOString()
+                });
+                
+                showToast(
+                    newLockState 
+                        ? '✅ Monitor berhasil dikunci' 
+                        : '✅ Monitor berhasil dibuka',
+                    false
+                );
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('❌ Gagal mengubah status lock', true);
+            }
+        }
+
+        function showToast(message, isError = false) {
+            toast.textContent = message;
+            toast.classList.toggle('error', isError);
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize
+        database.ref('dicersd/lock').once('value', (snapshot) => {
+            if (!snapshot.exists()) {
+                database.ref('dicersd/lock').set({ enabled: false });
+            }
+        });
+    </script>
+</body>
+</html>
